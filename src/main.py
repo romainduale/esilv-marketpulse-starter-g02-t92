@@ -1,5 +1,4 @@
 from pathlib import Path
-import csv
 import json
 import sys
 
@@ -38,15 +37,6 @@ def load_instruments():
         return json.load(file)
 
 
-def load_prices():
-    with open(DATA_DIR / "prices.csv", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
-
-
-def filter_prices(prices, ticker):
-    return [row for row in prices if row["ticker"] == ticker]
-
-
 def build_market_snapshot(provider="Bloomberg"):
     instruments = load_instruments()
 
@@ -60,7 +50,9 @@ def build_market_snapshot(provider="Bloomberg"):
         fetch = fetch_prices_for_ticker
         provider_label = "Yahoo Finance"
     else:
-        raise ValueError("Unknown provider")
+        raise ValueError(
+            f"Unknown provider: {provider}. Expected 'Bloomberg' or 'Yahoo'."
+        )
 
     instrument_prices = fetch(instrument["ticker"])
     benchmark_prices = fetch(benchmark["ticker"])
@@ -91,7 +83,6 @@ def build_market_snapshot(provider="Bloomberg"):
 
 
 def print_market_snapshot(s):
-
     print("=== MarketPulse ===")
 
     for key in ["instrument", "benchmark"]:
